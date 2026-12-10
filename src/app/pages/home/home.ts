@@ -10,6 +10,7 @@ import { DueTick } from '../../state/due-tick';
 import { TagFilterStore } from '../../state/tag-filter-store';
 import { loadHomeSnapshot, type HomeSnapshot } from '../../domain/home-data';
 import { homeView, studyButtonLabel } from '../../domain/home-summary';
+import { todayAcrossDecksLabel } from '../../domain/today-global';
 import type { Deck } from '../../domain/db';
 
 @Component({
@@ -44,7 +45,9 @@ export class Home {
   readonly byDay = computed(() => this.snapshot()?.byDay ?? new Map<string, number>());
   readonly hasHistory = computed(() => this.byDay().size > 0);
   readonly rhythm = computed(() => (this.hasHistory() ? (this.snapshot()?.rhythm ?? null) : null));
-  readonly todayTotal = computed(() => this.snapshot()?.todayTotal ?? 0);
+  readonly todayAcrossDecks = computed(() =>
+    todayAcrossDecksLabel(this.deckStore.totalDue(), this.deckStore.decks()?.length ?? 0),
+  );
 
   constructor() {
     let lastDeckId: string | null = null;

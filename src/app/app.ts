@@ -7,14 +7,13 @@ import { StoragePersistence } from './state/storage-persistence-store';
 import { SyncStore } from './state/sync-store';
 import { ThemeStore } from './state/theme-store';
 import { DeckSwitcher } from './ui/deck-switcher/deck-switcher';
-import { DueBadge } from './ui/due-badge/due-badge';
 import { MobileNav } from './ui/mobile-nav/mobile-nav';
 import { StorageAlert } from './ui/storage-alert/storage-alert';
 import { NAV_ITEMS } from './ui/mobile-nav/nav-items';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MobileNav, DeckSwitcher, DueBadge, StorageAlert],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MobileNav, DeckSwitcher, StorageAlert],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,7 +23,6 @@ export class App {
 
   readonly navItems = NAV_ITEMS;
   readonly deck = this.deckStore.deck;
-  readonly totalDue = this.deckStore.totalDue;
   readonly appUpdate = inject(AppUpdate);
 
   private readonly deckSwitcher = viewChild.required(DeckSwitcher);

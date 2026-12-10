@@ -110,7 +110,7 @@ Não existe entidade “matéria”. O agrupamento é o baralho, gerido num sele
 ### F4. Início (Hoje)
 
 - **RF19**: A Home mostra o número de cartões da fila de hoje do baralho ativo em destaque, a estimativa em minutos e o botão “Estudar”.
-- **RF20**: Um indicador no cabeçalho soma os pendentes de todos os baralhos.
+- **RF20**: A Home mostra, abaixo do número do baralho ativo, o total pendente de todos os baralhos (a soma das filas de cada um, sem filtro de etiquetas). Com um baralho só, ou sem nada pendente, a linha não aparece.
 - **RF21**: A Home mostra o heatmap de constância quando houver histórico, com atalho para Progresso.
 - **RF22**: Baralho vazio mostra onboarding com o botão “Criar primeiro cartão”.
 - **RF23**: A contagem se atualiza sozinha quando cartões vencem (sem recarregar a página).

@@ -1,49 +1,21 @@
-import { State } from 'ts-fsrs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeDeck, makeTaggedCard } from '../../test/card-fixtures';
-import { resetDb } from '../../test/db-helpers';
-import { DAY } from './dates';
-import { db } from './db';
-import { countTodayAcrossDecks } from './today-global';
+import { describe, expect, it } from 'vitest';
+import { todayAcrossDecksLabel } from './today-global';
 
-const NOW = new Date(2026, 10, 10, 15).getTime();
-const MINUTE = 60_000;
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(NOW);
-});
-
-afterEach(async () => {
-  vi.useRealTimers();
-  await resetDb();
-});
-
-describe('countTodayAcrossDecks', () => {
-  it('soma a fila de agora e os cartões que voltam ainda hoje em todos os baralhos', async () => {
-    await db.decks.bulkAdd([makeDeck('deck-1'), makeDeck('deck-2')]);
-    await db.cards.bulkAdd([
-      makeTaggedCard('vencido', [], { state: State.Review, due: NOW - DAY }),
-      makeTaggedCard('aprendendo', [], { state: State.Learning, due: NOW + 10 * MINUTE }),
-      makeTaggedCard('novo', [], { state: State.New, due: NOW }),
-      makeTaggedCard('outro-baralho', [], { deckId: 'deck-2', state: State.Learning, due: NOW + 60 * MINUTE }),
-    ]);
-
-    expect(await countTodayAcrossDecks(NOW)).toBe(4);
+describe('todayAcrossDecksLabel', () => {
+  it('mostra o total pendente flexionado quando há mais de um baralho', () => {
+    expect(todayAcrossDecksLabel(24, 3)).toBe('Em todos os baralhos: 24 cartões para revisar');
+    expect(todayAcrossDecksLabel(1, 2)).toBe('Em todos os baralhos: 1 cartão para revisar');
   });
 
-  it('ignora o que vence amanhã, cartões excluídos e baralhos excluídos', async () => {
-    await db.decks.bulkAdd([makeDeck('deck-1'), makeDeck('deck-2', 1)]);
-    await db.cards.bulkAdd([
-      makeTaggedCard('amanha', [], { state: State.Review, due: NOW + DAY }),
-      makeTaggedCard('excluido', [], { state: State.Review, due: NOW - DAY, deletedAt: 1 }),
-      makeTaggedCard('baralho-excluido', [], { deckId: 'deck-2', state: State.Review, due: NOW - DAY }),
-    ]);
-
-    expect(await countTodayAcrossDecks(NOW)).toBe(0);
+  it('some com um baralho só, porque repetiria o número do próprio baralho', () => {
+    expect(todayAcrossDecksLabel(24, 1)).toBeNull();
   });
 
-  it('devolve zero quando não há baralhos', async () => {
-    expect(await countTodayAcrossDecks(NOW)).toBe(0);
+  it('some quando não há nada pendente em nenhum baralho', () => {
+    expect(todayAcrossDecksLabel(0, 3)).toBeNull();
+  });
+
+  it('some enquanto o total ainda está sendo contado', () => {
+    expect(todayAcrossDecksLabel(undefined, 3)).toBeNull();
   });
 });
