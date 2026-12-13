@@ -191,6 +191,8 @@ O CI (`.github/workflows/ci.yml`) roda `lint`, `check:type-scale`, `test:coverag
 
 **UI fora do gate de cobertura**: `pages/`, `ui/` e `state/` são validados pelos roteiros `E2E-*` da techspec, executados à mão com a skill `agent-browser` contra o app rodando, com captura de tela em `tasks/prd-<slug>/evidences/`. Não há Playwright nem pasta `e2e/` — não crie sem alinhar com o Rafael.
 
+O MCP **Chrome DevTools** (`chrome-devtools-mcp`) é um complemento opcional, não um substituto: serve à auditoria Lighthouse de acessibilidade, à análise de desempenho (Core Web Vitals) e à depuração fina de rede, CSS e memória. Ele não vem configurado no repositório — cada um instala no próprio cliente (no Claude Code: `claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest`). Sem ele, tudo segue com o `agent-browser`. Ele abre um Chrome com perfil próprio: o IndexedDB e a sessão de conta dele não são os do `agent-browser`.
+
 ## Skills
 
 Esteira do projeto (copiada do Lingo e adaptada): `/criar-prd` → `/criar-techspec` → `/criar-tasks` → `/executar-task` → `/executar-review` → `/executar-qa`. Artefatos em `tasks/prd-<slug>/`, uma pasta por entrega; a tabela “Divisão em entregas” de [tasks/produto/prd.md](tasks/produto/prd.md) lista as pastas e a ordem. Com mais de uma pasta, passe `--prd <slug>` às skills. Cada fatia da Fase 2 ganha a sua pasta só quando for começar, com `/criar-prd` recortando o documento-mãe.
@@ -201,6 +203,7 @@ Esteira do projeto (copiada do Lingo e adaptada): `/criar-prd` → `/criar-techs
 | `supabase/migrations/`, RLS, RPC, auth | `supabase` |
 | Deploy, variáveis de ambiente | `vercel-cli` |
 | Validar um fluxo no navegador | `agent-browser` |
+| Lighthouse, desempenho, depuração de rede/CSS/memória | MCP Chrome DevTools (opcional, se instalado) |
 
 Não edite skills de terceiros. Cada skill em `.agents/skills/` precisa de symlink em `.claude/skills/`.
 

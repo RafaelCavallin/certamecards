@@ -28,6 +28,10 @@ As evidências da ferramenta de navegador devem estar salvas em `tasks/prd-[slug
 
 ## Acessibilidade
 - [checklist de a11y]
+- Lighthouse (MCP Chrome DevTools): [nota por tela e largura, auditorias que falharam, relatório em evidences/] ou NÃO EXECUTADO (MCP indisponível)
+
+## Desempenho
+- [LCP, INP e CLS por tela, se aplicável] ou NÃO APLICÁVEL
 
 ## Bugs encontrados e corrigidos
 | ID | Descrição | Severidade | Status | Correção | Teste de regressão | Evidência |
