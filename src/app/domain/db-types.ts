@@ -10,6 +10,7 @@ export interface Deck {
   requestRetention: number;
   fsrsParams?: number[];
   paramsOptimizedAt?: number;
+  suspendedAt?: number;
   createdAt: number;
   updatedAt: number;
   deletedAt: number;

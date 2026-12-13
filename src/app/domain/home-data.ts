@@ -1,5 +1,6 @@
 import { liveCards } from './cards';
 import type { Deck } from './db';
+import { scheduledCards } from './deck-suspension';
 import { homeRhythm, type HomeRhythm } from './home-rhythm';
 import type { HomeFilterInfo } from './home-summary';
 import { estimateMinutes, buildQueue, queueCount } from './queue';
@@ -33,7 +34,7 @@ export async function loadHomeSnapshot(deck: Deck, studyKeys: readonly string[])
   const options = tags.map((tag) => ({ ...tag, count: counts.get(tag.key) ?? 0 }));
   const filter = await describeFilter(deck, tags, activeKeys);
   const minutes = await estimateMinutes(queue.length);
-  const rhythm = homeRhythm(stats, cards, new Date());
+  const rhythm = homeRhythm(stats, scheduledCards(deck, cards), new Date());
   return { total: cards.length, queueSize: queue.length, minutes, byDay: stats.byDay, options, existingKeys, filter, rhythm };
 }
 

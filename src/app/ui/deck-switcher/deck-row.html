@@ -1,1 +1,5 @@
-<app-due-badge [count]="count()" [label]="label()" />
+@if (suspended()) {
+  <span class="shrink-0 font-mono text-label uppercase text-muted">desativado</span>
+} @else {
+  <app-due-badge [count]="count()" [label]="label()" />
+}

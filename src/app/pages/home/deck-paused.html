@@ -1,0 +1,14 @@
+<p class="mt-5 font-display text-front-long sm:text-front">Baralho desativado</p>
+<p class="mt-3 max-w-md break-words text-body text-muted" role="status">
+  Os cartões de {{ deck().name }} não entram na revisão. Ao reativar, eles voltam com as datas que tinham.
+</p>
+@if (acrossDecks(); as label) {
+  <p class="mt-2 text-meta text-muted tabular-nums">{{ label }}</p>
+}
+<button
+  type="button"
+  (click)="resume()"
+  class="mt-10 min-h-11 rounded-full bg-signal px-8 py-4 text-meta font-medium text-on-signal transition hover:brightness-110"
+>
+  Reativar baralho
+</button>

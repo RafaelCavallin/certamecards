@@ -75,6 +75,7 @@ Quando a estabilidade passa de 21 dias, o cartão **libera uma vaga** para um no
 - **Editar o texto** (`saveCardEdit` / `updateCardContent`) não reagenda nem grava log. Os campos FSRS são escritos só pelo `scheduler`.
 - **Reforço** (`src/app/domain/reinforce.ts`) é um estado só em memória: não toca agenda, log nem estatística.
 - **Excluir** é *soft delete*: grava `deletedAt` e manda as imagens para o tombstone. O cartão some de `liveCards` e de todas as consultas.
+- **Desativar o baralho** (`src/app/domain/deck-suspension.ts`) esvazia a fila e a previsão sem reescrever a agenda. Ao reativar, o que venceu durante a pausa volta de uma vez, com os mais atrasados primeiro, e o FSRS calcula o próximo intervalo com o atraso real. Os novos voltam no ritmo da cota diária, que não acumula. Difíceis e Reforço continuam disponíveis.
 
 ## Parâmetros do FSRS no baralho (`fsrsParams`)
 

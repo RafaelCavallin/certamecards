@@ -1,6 +1,7 @@
 import { State } from 'ts-fsrs';
 import { liveCards } from './cards';
 import { db, type Card, type Deck } from './db';
+import { isDeckSuspended } from './deck-suspension';
 import { countIntroducedToday, interleave, isYoung } from './queue-mix';
 import { availableAt } from './study-day';
 import { hasAnyTag } from './tag-filter';
@@ -20,6 +21,7 @@ export interface QueueContext {
 }
 
 export async function loadQueueContext(deck: Deck): Promise<QueueContext> {
+  if (isDeckSuspended(deck)) return { all: [], now: Date.now(), room: 0 };
   const all = await liveCards(deck.id).toArray();
   const introducedToday = await countIntroducedToday(deck.id);
   const roomByYoung = Math.max(0, deck.youngLimit - all.filter(isYoung).length);

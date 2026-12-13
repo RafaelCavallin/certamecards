@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseCardRow, toCardRow } from './sync-rows';
+import { makeDeck } from '../../test/backup-fixtures';
+import { parseCardRow, parseDeckRow, toCardRow, toDeckRow } from './sync-rows';
 import type { Card } from './db';
 import { EMPTY_CARD_MARKS } from './text-marks';
 
@@ -48,5 +49,26 @@ describe('parseCardRow', () => {
 
     expect(result?.row.marks.back.cloze).toEqual([]);
     expect(result?.row.marks.notes.cloze).toEqual([]);
+  });
+});
+
+describe('parseDeckRow', () => {
+  const syncedAt = '2026-01-01T00:00:00Z';
+
+  it('preserva a desativação na ida e volta', () => {
+    const deck = makeDeck({ suspendedAt: 5000 });
+
+    const result = parseDeckRow({ ...toDeckRow(deck), synced_at: syncedAt });
+
+    expect(result?.row.suspendedAt).toBe(5000);
+  });
+
+  it('lê como ativo o baralho de servidor ou backup sem a coluna', () => {
+    const row = toDeckRow(makeDeck()) as Record<string, unknown>;
+    delete row['suspended_at'];
+
+    const result = parseDeckRow({ ...row, synced_at: syncedAt });
+
+    expect(result?.row.suspendedAt).toBe(0);
   });
 });

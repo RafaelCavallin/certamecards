@@ -31,6 +31,7 @@ export function newDeckRecord(name: string): Deck {
     requestRetention: DEFAULT_REQUEST_RETENTION,
     createdAt: now,
     updatedAt: now,
+    suspendedAt: 0,
     deletedAt: 0,
     dirty: 1,
   };

@@ -2,6 +2,7 @@ import { State } from 'ts-fsrs';
 import { liveCards } from './cards';
 import { DAY } from './dates';
 import { db, type Card, type Deck, type ReviewLog } from './db';
+import { scheduledCards } from './deck-suspension';
 import { currentStreak } from './stats-streak';
 import { startOfStudyDay, studyDayKey } from './study-day';
 
@@ -82,7 +83,7 @@ export async function computeStats(deck: Deck): Promise<Stats> {
     reviewsTotal: logs.length,
     streak: currentStreak(byDay, allCards, logs),
     byDay,
-    forecast: buildForecast(cards),
+    forecast: buildForecast(scheduledCards(deck, cards)),
     maturity: buildMaturity(cards),
   };
 }

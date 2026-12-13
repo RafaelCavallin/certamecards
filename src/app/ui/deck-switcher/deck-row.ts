@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { queueCount } from '../../domain/queue';
+import { isDeckSuspended } from '../../domain/deck-suspension';
 import type { Deck } from '../../domain/db';
 import { DueTick } from '../../state/due-tick';
 import { liveQueryTicking } from '../../state/live-query';
@@ -16,6 +17,9 @@ export class DeckRow {
 
   readonly deck = input.required<Deck>();
 
-  readonly count = liveQueryTicking(this.dueTick.tick, () => queueCount(this.deck()));
+  private readonly trigger = computed(() => ({ tick: this.dueTick.tick(), deck: this.deck() }));
+
+  readonly suspended = computed(() => isDeckSuspended(this.deck()));
+  readonly count = liveQueryTicking(this.trigger, () => queueCount(this.deck()));
   readonly label = computed(() => `${this.count() ?? 0} para revisar`);
 }
