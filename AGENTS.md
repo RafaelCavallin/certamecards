@@ -46,6 +46,7 @@ tasks/prd-<slug>/      Uma pasta por entrega: prd.md, techspec.md, tasks.md, tas
 - **Lacuna (ocultar) só existe na Frente.** Verso e Notas aceitam apenas destaque. `normalizeCardMarks` descarta lacunas fora da Frente em qualquer entrada (formulário, pull, import, backup).
 - Campos FSRS só são escritos pelo `scheduler`. Editar texto nunca reagenda nem gera log.
 - Sessão de **reforço** (Fase 2) não escreve nada: nem agenda, nem log, nem estatística.
+- **O dia de estudo vira às 4h**, no fuso do aparelho (`domain/study-day.ts`). Todo “hoje” do app usa `startOfStudyDay`/`endOfStudyDay`/`studyDayKey`, nunca a meia-noite. Cartão em Revisão entra na fila desde o início do dia de estudo em que vence (`availableAt`); Aprendizado e Reaprendizado esperam a hora exata. O `scheduler` passa os horários ao FSRS deslocados por `studyClockOffset`, porque o `ts-fsrs` conta os dias pela data em UTC.
 - Limites de texto, etiquetas e imagens vêm de `domain/card-limits.ts`, espelhando os `check` do banco.
 
 ### Onde colocar cada coisa nova

@@ -1,8 +1,9 @@
 import { State } from 'ts-fsrs';
 import { liveCards } from './cards';
-import { DAY, iso, startOfToday } from './dates';
+import { DAY } from './dates';
 import { db, type Card, type Deck, type ReviewLog } from './db';
 import { currentStreak } from './stats-streak';
+import { startOfStudyDay, studyDayKey } from './study-day';
 
 export const RETENTION_WINDOW_DAYS = 30;
 const FORECAST_DAYS = 14;
@@ -32,7 +33,7 @@ export interface Stats {
 function buildByDay(logs: ReviewLog[]): Map<string, number> {
   const byDay = new Map<string, number>();
   for (const log of logs) {
-    const key = iso(new Date(log.reviewedAt));
+    const key = studyDayKey(log.reviewedAt);
     byDay.set(key, (byDay.get(key) ?? 0) + 1);
   }
   return byDay;
@@ -40,7 +41,7 @@ function buildByDay(logs: ReviewLog[]): Map<string, number> {
 
 /** Carga futura: quantos cartões vencem em cada um dos próximos 14 dias. */
 function buildForecast(cards: Card[]): ForecastDay[] {
-  const start = startOfToday();
+  const start = startOfStudyDay();
   return Array.from({ length: FORECAST_DAYS }, (_, i) => {
     const from = start + i * DAY;
     const to = from + DAY;

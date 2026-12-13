@@ -3,7 +3,7 @@ import { makeTaggedCard } from '../../test/card-fixtures';
 import { difficultyCaption, formatDaysAgo } from './days-ago';
 import type { DifficultCard } from './difficulty';
 
-const NOW = new Date(2026, 2, 9, 0, 1).getTime();
+const NOW = new Date(2026, 2, 9, 4, 1).getTime();
 
 function entry(overrides: Partial<DifficultCard>, lapses = 0): DifficultCard {
   return { card: makeTaggedCard('a', [], { lapses }), score: 3, recentErrors: 0, totalErrors: 0, lastErrorAt: null, streak: 0, ...overrides };
@@ -13,12 +13,12 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('formatDaysAgo', () => {
-  it('diz hoje para o mesmo dia', () => {
-    expect(formatDaysAgo(new Date(2026, 2, 9, 0, 0).getTime(), NOW)).toBe('hoje');
+  it('diz hoje para o mesmo dia de estudo, que começa às 4h', () => {
+    expect(formatDaysAgo(new Date(2026, 2, 9, 4, 0).getTime(), NOW)).toBe('hoje');
   });
 
-  it('diz ontem para o dia civil anterior, mesmo a minutos de distância', () => {
-    expect(formatDaysAgo(new Date(2026, 2, 8, 23, 59).getTime(), NOW)).toBe('ontem');
+  it('diz ontem para o dia de estudo anterior, mesmo a minutos de distância', () => {
+    expect(formatDaysAgo(new Date(2026, 2, 9, 3, 59).getTime(), NOW)).toBe('ontem');
   });
 
   it('diz há N dias a partir de dois dias', () => {

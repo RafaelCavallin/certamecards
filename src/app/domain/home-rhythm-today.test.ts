@@ -12,6 +12,7 @@ import {
 
 const NOW = new Date(2026, 10, 10, 15).getTime();
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 function makeRhythm(overrides: Partial<HomeRhythm> = {}): HomeRhythm {
   return {
@@ -25,7 +26,7 @@ function makeRhythm(overrides: Partial<HomeRhythm> = {}): HomeRhythm {
 }
 
 describe('countDueLaterToday', () => {
-  it('conta só os cartões em estudo que vencem depois de agora e antes da meia-noite', () => {
+  it('conta só os cartões em estudo que vencem depois de agora e antes do fim do dia de estudo', () => {
     const cards = [
       makeTaggedCard('aprendendo', [], { state: State.Learning, due: NOW + 10 * MINUTE }),
       makeTaggedCard('reaprendendo', [], { state: State.Relearning, due: NOW + MINUTE }),
@@ -35,6 +36,18 @@ describe('countDueLaterToday', () => {
     ];
 
     expect(countDueLaterToday(cards, NOW)).toBe(2);
+  });
+
+  it('não conta o cartão em revisão que vence mais tarde hoje, porque ele já está na fila', () => {
+    const cards = [makeTaggedCard('noite', [], { state: State.Review, due: NOW + 6 * HOUR })];
+
+    expect(countDueLaterToday(cards, NOW)).toBe(0);
+  });
+
+  it('conta o cartão em aprendizado que volta de madrugada, antes da virada das 4h', () => {
+    const cards = [makeTaggedCard('madrugada', [], { state: State.Learning, due: NOW + 11 * HOUR })];
+
+    expect(countDueLaterToday(cards, NOW)).toBe(1);
   });
 });
 

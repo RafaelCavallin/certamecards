@@ -2,6 +2,7 @@ import { State } from 'ts-fsrs';
 import { liveCards } from './cards';
 import { db, type Card, type Deck } from './db';
 import { countIntroducedToday, interleave, isYoung } from './queue-mix';
+import { availableAt } from './study-day';
 import { hasAnyTag } from './tag-filter';
 
 const FALLBACK_REVIEW_MS = 8000;
@@ -29,7 +30,7 @@ export async function loadQueueContext(deck: Deck): Promise<QueueContext> {
 export function assembleQueue(context: QueueContext, matches: (card: Card) => boolean): Card[] {
   const candidates = context.all.filter(matches);
   const due = candidates
-    .filter((card) => card.state !== State.New && card.due <= context.now)
+    .filter((card) => card.state !== State.New && availableAt(card) <= context.now)
     .sort((a, b) => a.due - b.due);
   const fresh = candidates
     .filter((card) => card.state === State.New)

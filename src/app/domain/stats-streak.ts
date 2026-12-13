@@ -1,5 +1,6 @@
 import { DAY, iso } from './dates';
 import type { Card, ReviewLog } from './db';
+import { startOfStudyDay } from './study-day';
 
 function groupLogsByCard(logs: ReviewLog[]): Map<string, ReviewLog[]> {
   const byCard = new Map<string, ReviewLog[]>();
@@ -15,9 +16,7 @@ function groupLogsByCard(logs: ReviewLog[]): Map<string, ReviewLog[]> {
 function earliestDayStart(cards: Card[], logs: ReviewLog[]): number | null {
   const earliestRaw = Math.min(...cards.map((c) => c.createdAt), ...logs.map((l) => l.reviewedAt));
   if (!Number.isFinite(earliestRaw)) return null;
-  const day = new Date(earliestRaw);
-  day.setHours(0, 0, 0, 0);
-  return day.getTime();
+  return startOfStudyDay(earliestRaw);
 }
 
 /**
@@ -48,8 +47,7 @@ export function currentStreak(byDay: Map<string, number>, cards: Card[], logs: R
   const earliest = earliestDayStart(cards, logs);
   if (earliest === null) return 0;
   let streak = 0;
-  const cursor = new Date();
-  cursor.setHours(0, 0, 0, 0);
+  const cursor = new Date(startOfStudyDay());
   if (!byDay.get(iso(cursor))) cursor.setDate(cursor.getDate() - 1);
   while (cursor.getTime() >= earliest) {
     if (byDay.get(iso(cursor))) {

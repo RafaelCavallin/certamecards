@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildHeatmapGrid, heatmapIntensity } from './heatmap-grid';
 import { iso } from './dates';
 
-const TODAY = new Date(2026, 2, 10);
+const TODAY = new Date(2026, 2, 10, 12);
 
 describe('heatmapIntensity', () => {
   it('classifica dia sem revisões como vazio', () => {

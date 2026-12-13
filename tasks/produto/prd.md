@@ -118,6 +118,7 @@ Não existe entidade “matéria”. O agrupamento é o baralho, gerido num sele
 ### F5. Sessão de revisão
 
 - **RF24**: A fila segue o Lingo: vencidos primeiro por data; novos entram intercalados, limitados por “novos por dia” e pelo teto de não firmados.
+- **RF24a**: O dia de estudo vai das 4h às 4h do dia seguinte, no fuso do aparelho. Um cartão em revisão entra na fila desde o início do dia de estudo em que vence, sem esperar a hora exata; cartões em aprendizado e reaprendizado (passos de minutos) esperam a hora exata. “Hoje” significa o dia de estudo em todo o app: novos por dia, “ainda hoje”, previsão, revisões do dia, heatmap e sequência. O FSRS também conta o intervalo entre revisões em dias de estudo.
 - **RF25**: O cartão abre mostrando a Frente; “Mostrar resposta” (ou Espaço) revela Verso e Notas.
 - **RF26**: Após revelar, “Errei” (tecla 1) e “Acertei” (tecla 2 ou Espaço) registram a resposta, reagendam pelo FSRS e avançam.
 - **RF27**: Resposta em andamento bloqueia uma segunda resposta ao mesmo cartão (duplo clique/tecla repetida).
@@ -264,6 +265,7 @@ Fundo colorido em três cores (amarelo, verde e rosa), sem significado fixo, par
 - **CA-10** (RF15, RF16, US6): Quando o usuário cria o baralho “Constitucional” pelo seletor, então ele vira o baralho ativo sem sair da tela atual; ao excluí-lo com confirmação, os cartões dele somem da lista e da fila.
 - **CA-11** (RF19, RF23, US4): Dado um cartão que vence em 1 minuto, quando o usuário deixa a Home aberta, então o número de hoje aumenta em até 60 s sem recarregar.
 - **CA-12** (RF24): Dado um baralho com 30 cartões novos e “novos por dia” = 10, então a fila do dia tem no máximo 10 novos, intercalados entre os vencidos.
+- **CA-12a** (RF24a): Dado um cartão respondido às 21h30 com intervalo de 1 dia, quando o usuário abre a Home às 7h do dia seguinte, então o cartão já está na fila de hoje, e acertá-lo conta um dia inteiro para o FSRS.
 - **CA-13** (RF25–RF27, US5): Com o teclado, Espaço revela; 1 registra “Errei”; 2 registra “Acertei”; pressionar 2 duas vezes rapidamente registra uma única revisão.
 - **CA-14** (RF30): Durante a revisão, quando o usuário edita o cartão atual e salva, então volta à revisão no mesmo cartão com o texto corrigido.
 - **CA-15** (RF31, RF33): Dado um baralho com 5.000 cartões, quando o usuário busca uma palavra que só existe nas Notas de um cartão, então esse cartão aparece e a rolagem da lista permanece fluida.

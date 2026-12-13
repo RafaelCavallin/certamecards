@@ -52,7 +52,7 @@ Os passos de aprendizado são os padrões do `ts-fsrs`, **1 min e 10 min**:
 
 Cada acerto em Revisão aumenta a estabilidade (os dias em que a chance de lembrar fica acima da retenção alvo, 0,90 por padrão em `deck.requestRetention`). O intervalo seguinte é derivado dela, com *fuzz* para não acumular vencimentos no mesmo dia.
 
-Na fila (`assembleQueue`), um cartão não novo só aparece quando `due <= agora`, com os mais atrasados primeiro.
+Na fila (`assembleQueue`), um cartão em Revisão aparece desde o início do dia de estudo em que vence (o dia vira às 4h, em `src/app/domain/study-day.ts`), com os mais atrasados primeiro. Cartões em Aprendizado e Reaprendizado esperam a hora exata do vencimento. O `scheduler` entrega os horários ao FSRS no relógio do dia de estudo, porque o `ts-fsrs` conta os dias pela data em UTC, que no Brasil vira às 21h.
 
 ## 5. Erro em Revisão: Reaprendizado (lapso)
 

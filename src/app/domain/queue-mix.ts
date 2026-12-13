@@ -1,6 +1,6 @@
 import { State } from 'ts-fsrs';
-import { startOfToday } from './dates';
 import { db, type Card } from './db';
+import { startOfStudyDay } from './study-day';
 
 const YOUNG_STABILITY_DAYS = 21;
 
@@ -12,7 +12,7 @@ export function isYoung(card: Card): boolean {
 
 /** Novos já respondidos hoje neste baralho — desconta do teto diário. */
 export async function countIntroducedToday(deckId: string): Promise<number> {
-  const logs = await db.reviewLogs.where('reviewedAt').above(startOfToday()).toArray();
+  const logs = await db.reviewLogs.where('reviewedAt').above(startOfStudyDay()).toArray();
   const firstReviews = logs.filter((log) => log.stateBefore === State.New);
   if (firstReviews.length === 0) return 0;
   const ids = [...new Set(firstReviews.map((log) => log.cardId))];

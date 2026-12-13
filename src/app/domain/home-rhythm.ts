@@ -1,7 +1,7 @@
 import { State } from 'ts-fsrs';
-import { DAY, iso, startOfToday } from './dates';
 import type { Card } from './db';
 import type { ForecastDay, Stats } from './stats';
+import { availableAt, endOfStudyDay, studyDayKey } from './study-day';
 
 export const FORECAST_PREVIEW_DAYS = 7;
 const PERCENT = 100;
@@ -21,15 +21,15 @@ export function homeRhythm(stats: Stats, cards: readonly Card[], now: Date): Hom
   return {
     streak: stats.streak,
     retention30: stats.retention30,
-    reviewedToday: stats.byDay.get(iso(now)) ?? 0,
+    reviewedToday: stats.byDay.get(studyDayKey(now.getTime())) ?? 0,
     laterToday: countDueLaterToday(cards, now.getTime()),
     forecast: stats.forecast.slice(TOMORROW_INDEX, TOMORROW_INDEX + FORECAST_PREVIEW_DAYS),
   };
 }
 
 export function countDueLaterToday(cards: readonly Card[], now: number): number {
-  const endOfToday = startOfToday(now) + DAY;
-  return cards.filter((card) => card.state !== State.New && card.due > now && card.due < endOfToday).length;
+  const end = endOfStudyDay(now);
+  return cards.filter((card) => card.state !== State.New && availableAt(card) > now && availableAt(card) < end).length;
 }
 
 export function retentionLabel(value: number | null): string {

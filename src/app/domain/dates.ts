@@ -7,10 +7,3 @@ export function iso(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
-
-/** Início do dia local, em epoch ms — corte usado para "introduzidos hoje". */
-export function startOfToday(now: number = Date.now()): number {
-  const date = new Date(now);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
-}

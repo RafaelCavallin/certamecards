@@ -1,6 +1,7 @@
-import { DAY, startOfToday } from './dates';
+import { DAY } from './dates';
 import { formatDaysAgo } from './days-ago';
 import type { Card, FsrsState } from './db';
+import { startOfStudyDay } from './study-day';
 
 const DAYS_PER_MONTH = 30;
 const MONTHS_FROM_DAYS = 60;
@@ -25,7 +26,7 @@ export function intervalLabel(days: number): string {
 }
 
 export function formatDaysAhead(at: number, now: number): string {
-  const days = Math.round((startOfToday(at) - startOfToday(now)) / DAY);
+  const days = Math.round((startOfStudyDay(at) - startOfStudyDay(now)) / DAY);
   if (days <= 0) return 'hoje';
   if (days === 1) return 'amanhã';
   return `em ${days} dias`;
