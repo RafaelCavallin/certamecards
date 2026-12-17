@@ -36,7 +36,7 @@ tasks/prd-<slug>/      Uma pasta por entrega: prd.md, techspec.md, tasks.md, tas
 ### Regras de dependência (quebrar = recusar a mudança)
 
 - `domain/` **nunca** importa `@angular/*`, `rxjs`, nem nada de `state/`, `pages/`, `ui/`.
-- `pages/` e `ui/` **nunca** abrem o Dexie (`db`) nem chamam o Supabase diretamente — sempre por uma função de `domain/`. Dentro dessa regra, dois padrões convivem: leitura reativa usa `state/live-query.ts#liveQuerySignal` (ou `liveQueryFor`, quando a consulta depende de um signal, como o baralho ativo) (direto do componente ou por trás de um serviço de `state/`); escrita pontual (criar, editar, excluir) chama a função de `domain/` direto do componente, sem precisar de um serviço de `state/` no meio. `state/` existe para estado **compartilhado entre páginas** (baralho ativo, contagem de pendentes no cabeçalho) — não é um intermediário obrigatório para toda leitura ou escrita.
+- `pages/` e `ui/` **nunca** abrem o Dexie (`db`) nem chamam o Supabase diretamente — sempre por uma função de `domain/`. Dentro dessa regra, dois padrões convivem: leitura reativa usa `state/live-query.ts#liveQuerySignal` (ou `liveQueryFor`, quando a consulta depende de um signal, como o baralho ativo) (direto do componente ou por trás de um serviço de `state/`); escrita pontual (criar, editar, excluir) chama a função de `domain/` direto do componente, sem precisar de um serviço de `state/` no meio. `state/` existe para estado **compartilhado entre páginas** (baralho ativo, lista de baralhos) — não é um intermediário obrigatório para toda leitura ou escrita.
 - `ui/` não importa `pages/`. Precisa de algo da página? Recebe por `input()`.
 - `src/test/` só é importado por arquivos `*.test.ts`.
 - Dexie vira signal em um único lugar: as funções `liveQuerySignal` e `liveQueryFor` de `state/live-query.ts` — nenhum outro arquivo chama `liveQuery()` do Dexie diretamente.
@@ -46,6 +46,7 @@ tasks/prd-<slug>/      Uma pasta por entrega: prd.md, techspec.md, tasks.md, tas
 - **Lacuna (ocultar) só existe na Frente.** Verso e Notas aceitam apenas destaque. `normalizeCardMarks` descarta lacunas fora da Frente em qualquer entrada (formulário, pull, import, backup).
 - Campos FSRS só são escritos pelo `scheduler`. Editar texto nunca reagenda nem gera log.
 - Sessão de **reforço** (Fase 2) não escreve nada: nem agenda, nem log, nem estatística.
+- **O dia de estudo vira às 4h**, no fuso do aparelho (`domain/study-day.ts`). Todo “hoje” do app usa `startOfStudyDay`/`endOfStudyDay`/`studyDayKey`, nunca a meia-noite. Cartão em Revisão entra na fila desde o início do dia de estudo em que vence (`availableAt`); Aprendizado e Reaprendizado esperam a hora exata. O `scheduler` passa os horários ao FSRS deslocados por `studyClockOffset`, porque o `ts-fsrs` conta os dias pela data em UTC.
 - Limites de texto, etiquetas e imagens vêm de `domain/card-limits.ts`, espelhando os `check` do banco.
 
 ### Onde colocar cada coisa nova
@@ -131,7 +132,7 @@ SUPABASE_DEV_DB_URL=postgresql://postgres:<senha>@db.<ref-dev>.supabase.co:5432/
 
 O `prestart`/`prebuild` roda `scripts/write-env.mjs`, que gera `src/environments/env.ts` a partir do ambiente (prioridade: variáveis do processo > `.env.local` > `.env`). Ele só exporta as chaves `NG_APP_SUPABASE_*`; `SUPABASE_DEV_DB_URL` fica fora do bundle e serve apenas à CLI. A conexão direta `db.<ref>` é só IPv6 — sem IPv6, use a URL do **Session pooler** (botão *Connect* do painel). Nunca imprima nem copie essa URL para fora do `.env.local`.
 
-Configuração do `certamecards-dev` feita à mão no painel (espelha o `config.toml`): **Confirm email desligado** (o cadastro entra direto) e **Site URL** `http://localhost:4200`.
+Configuração do `certamecards-dev` feita à mão no painel (espelha o `config.toml`): **Confirm email desligado** (o cadastro entra direto) e **Site URL** `http://localhost:4200`. Como o app só entra com e-mail e senha, o preview da Vercel não precisa de **Redirect URLs**; se algum fluxo passar a mandar link por e-mail ou usar login social, cadastre `https://certamecards-*-<time-da-vercel>.vercel.app/**` lá e passe `redirectTo: window.location.origin` no código.
 
 Para rodar um comando da CLI contra o dev sem expor a senha:
 
@@ -146,21 +147,21 @@ Desenvolvimento **nunca** fala com o banco de produção.
 | Ambiente | Banco | Quem usa |
 | --- | --- | --- |
 | Local | projeto hospedado `certamecards-dev` | `npm start` via `.env.local` |
-| Preview | nenhum banco; sincronização indisponível | deploys da branch `des` (escopo Preview da Vercel) |
+| Preview | projeto hospedado `certamecards-dev` (o mesmo do local) | deploys da branch `des` (escopo Preview da Vercel) |
 | Produção | projeto hospedado `certamecards` | só a branch **`prod`** (escopo Production) |
 
-- `prod` é produção, `des` é desenvolvimento; `main` não dispara deploy de produção. Os fluxos offline são validados no preview da `des`; conta e sincronização são validadas contra o `certamecards-dev` antes da promoção.
+- `prod` é produção, `des` é desenvolvimento; `main` não dispara deploy de produção. O preview da `des` fala com o `certamecards-dev`: nele se validam os fluxos offline (sem entrar na conta) e os de conta e sincronização antes da promoção. As variáveis do Supabase entram no bundle na compilação — mudar uma delas na Vercel só vale a partir do deploy seguinte.
 - Comandos de banco da CLI usam sempre `--remote=<url>` com a URL explícita. `--remote` **sem valor** e `--linked` miram o projeto "linkado" — nunca use. (`--db-url` está obsoleto desde a CLI v3 e sai na v4.)
 - Antes de qualquer comando da CLI com `--remote=<url>` ou `--project-ref`, confira que o `<ref>` é o do `certamecards-dev` (o mesmo de `NG_APP_SUPABASE_URL` no `.env.local`). Se for o de produção, pare.
 - O `certamecards-dev` é compartilhado entre sessões e guarda dados de teste; trate-o como um banco de verdade, não como algo descartável.
-- O banco remoto `certamecards` é exclusivo da produção. Não configure `NG_APP_SUPABASE_URL` nem `NG_APP_SUPABASE_PUBLISHABLE_KEY` nos escopos Preview/Development da Vercel. Evite integração Marketplace que injete credenciais em todos os escopos.
+- O banco remoto `certamecards` é exclusivo da produção: a URL e a chave dele só existem no escopo Production da Vercel. O escopo Preview tem `NG_APP_SUPABASE_URL` e `NG_APP_SUPABASE_PUBLISHABLE_KEY` do `certamecards-dev`; o Development fica sem elas. Antes de mexer nessas variáveis do Preview, confira que o `<ref>` é o do `certamecards-dev` (o mesmo do `.env.local`). Evite integração Marketplace que injete credenciais em todos os escopos.
 - Nunca `npx vercel env pull` sem argumento (sobrescreve `.env.local`). Use `npx vercel env pull .env.vercel-prod.bak`.
 - No escopo Production, só `NG_APP_SUPABASE_URL`, `NG_APP_SUPABASE_PUBLISHABLE_KEY` e (Fase 2) `NG_APP_VAPID_PUBLIC_KEY` vão para o bundle. **Nunca** `SUPABASE_SECRET_KEY`/`SERVICE_ROLE_KEY` com prefixo `NG_APP_`.
 
 ### Fluxo de uma migration nova
 
 1. Desenvolvimento: revise com `npx supabase db push --remote="$DEV_DB_URL" --dry-run`, aplique com o mesmo comando sem `--dry-run` e valide o banco e os fluxos de conta/sync contra o `certamecards-dev`. Antes do push a migration pode ser editada à vontade; **depois de aplicada no dev, correção é migration nova**. Recriar o dev do zero (`npx supabase db reset --remote="$DEV_DB_URL"`, que apaga todos os dados dele) só com pedido do Rafael.
-2. Preview: validar os fluxos offline sem variáveis do Supabase.
+2. Preview: depois do deploy da `des`, validar no preview os fluxos offline e os de conta/sync, que usam o mesmo `certamecards-dev` já migrado no passo 1.
 3. Produção: só com pedido explícito do Rafael, aplicar por `npx supabase db push --remote="postgresql://postgres:<senha>@db.<ref-prod>.supabase.co:5432/postgres"`, antes do deploy que depende dela. Nunca usar `--linked` nem `--remote` sem valor.
 
 Toda coluna nova em `cards`/`decks`/`user_settings` exige **reemitir `sync_push` inteira** na mesma migration (lista do insert, select e `on conflict`) e atualizar `domain/sync-rows.ts` — sem isso o campo é descartado em silêncio a cada push. Novas marcas de texto **não** precisam disso: moram no `marks jsonb`. `cards.tags` e `user_settings` (Fase 2) já estão na migration inicial; imagens e push têm migration e RPC próprias.
@@ -190,6 +191,8 @@ O CI (`.github/workflows/ci.yml`) roda `lint`, `check:type-scale`, `test:coverag
 
 **UI fora do gate de cobertura**: `pages/`, `ui/` e `state/` são validados pelos roteiros `E2E-*` da techspec, executados à mão com a skill `agent-browser` contra o app rodando, com captura de tela em `tasks/prd-<slug>/evidences/`. Não há Playwright nem pasta `e2e/` — não crie sem alinhar com o Rafael.
 
+O MCP **Chrome DevTools** (`chrome-devtools-mcp`) é um complemento opcional, não um substituto: serve à auditoria Lighthouse de acessibilidade, à análise de desempenho (Core Web Vitals) e à depuração fina de rede, CSS e memória. Ele não vem configurado no repositório — cada um instala no próprio cliente (no Claude Code: `claude mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest`). Sem ele, tudo segue com o `agent-browser`. Ele abre um Chrome com perfil próprio: o IndexedDB e a sessão de conta dele não são os do `agent-browser`.
+
 ## Skills
 
 Esteira do projeto (copiada do Lingo e adaptada): `/criar-prd` → `/criar-techspec` → `/criar-tasks` → `/executar-task` → `/executar-review` → `/executar-qa`. Artefatos em `tasks/prd-<slug>/`, uma pasta por entrega; a tabela “Divisão em entregas” de [tasks/produto/prd.md](tasks/produto/prd.md) lista as pastas e a ordem. Com mais de uma pasta, passe `--prd <slug>` às skills. Cada fatia da Fase 2 ganha a sua pasta só quando for começar, com `/criar-prd` recortando o documento-mãe.
@@ -200,6 +203,7 @@ Esteira do projeto (copiada do Lingo e adaptada): `/criar-prd` → `/criar-techs
 | `supabase/migrations/`, RLS, RPC, auth | `supabase` |
 | Deploy, variáveis de ambiente | `vercel-cli` |
 | Validar um fluxo no navegador | `agent-browser` |
+| Lighthouse, desempenho, depuração de rede/CSS/memória | MCP Chrome DevTools (opcional, se instalado) |
 
 Não edite skills de terceiros. Cada skill em `.agents/skills/` precisa de symlink em `.claude/skills/`.
 

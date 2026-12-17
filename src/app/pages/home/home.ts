@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Heatmap } from '../../ui/heatmap/heatmap';
 import { AccountNudge } from './account-nudge';
 import { DifficultShortcut } from './difficult-shortcut';
+import { DeckPaused } from './deck-paused';
 import { RhythmPanel } from './rhythm-panel';
 import { StudyFilter } from './study-filter';
 import { DeckStore } from '../../state/deck-store';
@@ -10,11 +11,13 @@ import { DueTick } from '../../state/due-tick';
 import { TagFilterStore } from '../../state/tag-filter-store';
 import { loadHomeSnapshot, type HomeSnapshot } from '../../domain/home-data';
 import { homeView, studyButtonLabel } from '../../domain/home-summary';
+import { todayAcrossDecksLabel } from '../../domain/today-global';
+import { countActiveDecks, suspendedOnly } from '../../domain/deck-suspension';
 import type { Deck } from '../../domain/db';
 
 @Component({
   selector: 'app-home',
-  imports: [Heatmap, RhythmPanel, StudyFilter, DifficultShortcut, AccountNudge],
+  imports: [Heatmap, RhythmPanel, StudyFilter, DifficultShortcut, AccountNudge, DeckPaused],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -40,11 +43,15 @@ export class Home {
   readonly studyLabel = computed(() => studyButtonLabel(this.queueSize()));
   readonly studyKeys = computed(() => this.tagFilter.keysFor(this.deckStore.deck()?.id ?? ''));
   readonly deckName = computed(() => this.deckStore.deck()?.name ?? '');
-  readonly options = computed(() => this.snapshot()?.options ?? []);
+  readonly pausedDeck = computed(() => suspendedOnly(this.deckStore.deck()));
+  readonly options = computed(() => (this.pausedDeck() ? [] : (this.snapshot()?.options ?? [])));
+  readonly comingBack = computed(() => this.snapshot()?.comingBack ?? null);
   readonly byDay = computed(() => this.snapshot()?.byDay ?? new Map<string, number>());
   readonly hasHistory = computed(() => this.byDay().size > 0);
   readonly rhythm = computed(() => (this.hasHistory() ? (this.snapshot()?.rhythm ?? null) : null));
-  readonly todayTotal = computed(() => this.snapshot()?.todayTotal ?? 0);
+  readonly todayAcrossDecks = computed(() =>
+    todayAcrossDecksLabel(this.deckStore.totalDue(), countActiveDecks(this.deckStore.decks() ?? [])),
+  );
 
   constructor() {
     let lastDeckId: string | null = null;

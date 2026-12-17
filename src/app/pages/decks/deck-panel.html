@@ -11,8 +11,11 @@
     />
   } @else {
     <h2 class="min-w-0 truncate font-display text-front-long">{{ deck().name }}</h2>
-    @if (active()) {
+    @if (active() && !suspended()) {
       <span class="rounded-full border border-signal px-2 font-mono text-label uppercase text-signal">ativo</span>
+    }
+    @if (suspended()) {
+      <span class="rounded-full border border-edge px-2 font-mono text-label uppercase text-muted">desativado</span>
     }
   }
 </div>
@@ -36,10 +39,10 @@
   <button
     type="button"
     (click)="study.emit()"
-    [disabled]="(overview()?.dueToday ?? 0) === 0"
+    [disabled]="suspended() || nothingDue()"
     class="min-h-11 rounded-xl border border-edge px-4 py-2 text-meta transition hover:border-signal enabled:hover:text-signal disabled:cursor-not-allowed disabled:text-muted"
   >
-    {{ (overview()?.dueToday ?? 0) === 0 ? 'Nada vencido' : 'Estudar' }}
+    {{ studyLabel() }}
   </button>
   <button
     type="button"
@@ -55,6 +58,13 @@
     class="min-h-11 px-2 font-mono text-label uppercase text-muted hover:text-text"
   >
     renomear
+  </button>
+  <button
+    type="button"
+    (click)="suspendToggled.emit()"
+    class="min-h-11 px-2 font-mono text-label uppercase text-muted hover:text-signal"
+  >
+    {{ suspended() ? 'reativar' : 'desativar' }}
   </button>
   <button
     type="button"

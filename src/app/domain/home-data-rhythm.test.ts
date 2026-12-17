@@ -38,17 +38,15 @@ describe('loadHomeSnapshot (ritmo)', () => {
     expect(rhythm.forecast.some((day) => day.day === 'hoje')).toBe(false);
   });
 
-  it('soma em todos os baralhos o que falta estudar hoje, não só o do baralho ativo', async () => {
-    await db.decks.bulkAdd([makeDeck('deck-1'), makeDeck('deck-2')]);
+  it('diz quando volta o próximo cartão em aprendizado', async () => {
     await db.cards.bulkAdd([
-      makeTaggedCard('a', [], { state: State.Review, due: NOW.getTime() - DAY, stability: 30 }),
-      makeTaggedCard('b', [], { deckId: 'deck-2', state: State.Review, due: NOW.getTime() - DAY, stability: 30 }),
-      makeTaggedCard('c', [], { deckId: 'deck-2', state: State.Learning, due: NOW.getTime() + 60_000 }),
+      makeTaggedCard('a', [], { state: State.Learning, due: NOW.getTime() + 60_000 }),
+      makeTaggedCard('b', [], { state: State.Learning, due: NOW.getTime() + 10 * 60_000 }),
     ]);
 
-    const snapshot = await loadHomeSnapshot(makeDeck('deck-1'), []);
+    const { queueSize, comingBack } = await loadHomeSnapshot(makeDeck('deck-1'), []);
 
-    expect(snapshot.queueSize).toBe(1);
-    expect(snapshot.todayTotal).toBe(3);
+    expect(queueSize).toBe(0);
+    expect(comingBack).toBe('1 cartão volta em 1 min');
   });
 });

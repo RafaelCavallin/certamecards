@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmDialog } from '../../ui/confirm-dialog/confirm-dialog';
+import { isDeckSuspended, resumeDeck, suspendDeck } from '../../domain/deck-suspension';
+import type { Deck } from '../../domain/db';
 import { DeckStore } from '../../state/deck-store';
 import { DeckPanel } from './deck-panel';
 
@@ -48,6 +50,10 @@ export class Decks {
 
   async rename(id: string, name: string): Promise<void> {
     await this.deckStore.renameDeck(id, name);
+  }
+
+  async toggleSuspension(deck: Deck): Promise<void> {
+    await (isDeckSuspended(deck) ? resumeDeck(deck.id) : suspendDeck(deck.id));
   }
 
   askRemove(id: string): void {

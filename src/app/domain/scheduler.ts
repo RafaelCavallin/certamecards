@@ -1,5 +1,6 @@
 import { fsrs, generatorParameters, Rating, type CardInput, type FSRS, type RecordLogItem } from 'ts-fsrs';
 import { db, uid, type Card, type Deck, type ReviewLog } from './db';
+import { studyClockOffset } from './study-day';
 
 /** Único ponto de tradução entre a UI binária e o algoritmo. */
 export type BinaryRating = 'again' | 'good';
@@ -28,9 +29,13 @@ export interface AnswerInput {
   durationMs: number;
 }
 
+function onStudyClock(instant: number): Date {
+  return new Date(instant + studyClockOffset(instant));
+}
+
 function toFsrsCardInput(card: Card): CardInput {
   return {
-    due: new Date(card.due),
+    due: onStudyClock(card.due),
     stability: card.stability,
     difficulty: card.difficulty,
     elapsed_days: card.elapsedDays,
@@ -39,7 +44,7 @@ function toFsrsCardInput(card: Card): CardInput {
     reps: card.reps,
     lapses: card.lapses,
     state: card.state,
-    last_review: card.lastReview ? new Date(card.lastReview) : undefined,
+    last_review: card.lastReview ? onStudyClock(card.lastReview) : undefined,
   };
 }
 
@@ -65,10 +70,13 @@ function buildLog(input: AnswerInput, next: RecordLogItem['card'], now: Date): R
 export async function answer(input: AnswerInput): Promise<void> {
   const { card, deck, rating } = input;
   const now = new Date();
-  const { card: next } = schedulerFor(deck.requestRetention).next(toFsrsCardInput(card), now, toFsrsRating(rating));
+  const offset = studyClockOffset(now.getTime());
+  const fsrsNow = new Date(now.getTime() + offset);
+  const { card: next } = schedulerFor(deck.requestRetention).next(toFsrsCardInput(card), fsrsNow, toFsrsRating(rating));
   const log = buildLog(input, next, now);
+  const fields = { ...scheduledFields(next, now), due: next.due.getTime() - offset };
   await db.transaction('rw', db.cards, db.reviewLogs, async () => {
-    const updated = await db.cards.update(card.id, scheduledFields(next, now));
+    const updated = await db.cards.update(card.id, fields);
     if (updated === 0) throw new Error(CARD_NOT_FOUND_MESSAGE);
     await db.reviewLogs.add(log);
   });
@@ -76,7 +84,6 @@ export async function answer(input: AnswerInput): Promise<void> {
 
 function scheduledFields(next: RecordLogItem['card'], now: Date): Partial<Card> {
   return {
-    due: next.due.getTime(),
     stability: next.stability,
     difficulty: next.difficulty,
     elapsedDays: next.elapsed_days,

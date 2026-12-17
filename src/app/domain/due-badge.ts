@@ -4,8 +4,7 @@ const OVERFLOW_AT = 99;
 
 /**
  * `undefined` (ainda carregando) e `0` (nada a revisar) não podem parecer
- * iguais: um é espera, o outro é resultado. Usado tanto no badge por
- * baralho quanto no indicador total do cabeçalho (RF20).
+ * iguais: um é espera, o outro é resultado.
  */
 export function dueBadgeView(count: number | undefined): DueBadgeView {
   if (count === undefined) return { kind: 'placeholder' };

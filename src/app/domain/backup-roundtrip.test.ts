@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 const richContent = makeContent({
-  decks: [makeDeck(), makeDeck({ id: 'deck-old', name: 'Antigo', deletedAt: BACKUP_NOW - 1000 })],
+  decks: [makeDeck({ suspendedAt: BACKUP_NOW - 500 }), makeDeck({ id: 'deck-old', name: 'Antigo', deletedAt: BACKUP_NOW - 1000 })],
   cards: [
     makeCard(),
     makeCard({ id: 'card-2', front: 'Segundo', tags: ['CESPE', 'Art. 37'] }),

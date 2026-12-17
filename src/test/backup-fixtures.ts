@@ -16,6 +16,7 @@ export function makeDeck(over: Partial<Deck> = {}): Deck {
     requestRetention: 0.9,
     createdAt: BACKUP_NOW - 30 * BACKUP_DAY,
     updatedAt: BACKUP_NOW - 30 * BACKUP_DAY,
+    suspendedAt: 0,
     deletedAt: 0,
     dirty: 0,
     ...over,

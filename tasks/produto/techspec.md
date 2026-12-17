@@ -632,9 +632,9 @@ Edge Function (Deno) chamada a cada 15 min pelo `pg_cron`. Autentica o chamador 
 
 ## Pontos de integração
 
-- **Supabase Auth** — email e senha, confirmação por email nos ambientes com Supabase; preview sem conta (Inbucket em `localhost:55324` no local). O SDK é carregado por `import()` dinâmico: quem não usa conta não baixa o bundle.
+- **Supabase Auth** — email e senha; confirmação por email em produção. No `certamecards-dev`, usado pelo app local e pelo preview, ela fica desligada e o cadastro entra direto. Sem fluxo por link (redefinição de senha, link mágico, login social), o preview não precisa de **Redirect URLs** no Supabase. O SDK é carregado por `import()` dinâmico: quem não usa conta não baixa o bundle.
 - **Supabase PostgREST/RPC** — ver endpoints. Erros de rede viram `offline` silencioso; erros de servidor aparecem como texto curto na tela de Conta/Ajustes, nunca bloqueiam o estudo.
-- **Vercel** — hospedagem estática do `dist/certamecards/browser`; `vercel.json` com rewrite SPA para `index.html` e `Cache-Control: no-cache` para `ngsw.json`/`ngsw-worker.js`. Variáveis `NG_APP_SUPABASE_URL` e `NG_APP_SUPABASE_PUBLISHABLE_KEY` só no escopo Production, apontando para o banco remoto `certamecards`; Development/Preview ficam sem elas. `scripts/write-env.mjs` roda no `prebuild`/`prestart` e grava `src/environments/env.ts`; sem as variáveis, grava `null` e o app segue sem conta (RF41).
+- **Vercel** — hospedagem estática do `dist/certamecards/browser`; `vercel.json` com rewrite SPA para `index.html` e `Cache-Control: no-cache` para `ngsw.json`/`ngsw-worker.js`. Variáveis `NG_APP_SUPABASE_URL` e `NG_APP_SUPABASE_PUBLISHABLE_KEY` no escopo Production apontam para o banco remoto `certamecards`, e no escopo Preview para o `certamecards-dev`, onde a `des` valida conta e sincronização; Development fica sem elas. Elas entram no bundle na compilação: uma mudança na Vercel só vale a partir do deploy seguinte. `scripts/write-env.mjs` roda no `prebuild`/`prestart` e grava `src/environments/env.ts`; sem as variáveis, grava `null` e o app segue sem conta (RF41).
 - **Service worker** — `@angular/service-worker` (`ng add @angular/pwa`): `ngsw-config.json` com o app shell e fontes em `prefetch`; sem `dataGroups` para o Supabase (nunca cachear API). Na Fase 2, `SwPush.requestSubscription` com a chave VAPID pública (`NG_APP_VAPID_PUBLIC_KEY`).
 - **Web Push (Fase 2)** — chaves VAPID geradas uma vez por ambiente; a privada só nos segredos da Edge Function. No iPhone, só funciona com o app instalado na tela de início (iOS 16.4+); a tela de lembrete explica isso e oferece o `.ics`.
 - **Anki (Fase 2)** — `.apkg` lido no navegador com JSZip + sql.js (wasm fora do precache, baixado só por quem importa), como no Lingo.
@@ -701,7 +701,7 @@ Runner: **Vitest** (o padrão do Angular desde a v21). A camada `domain/` roda n
 
 ### Testes E2E
 
-Roteiros executados à mão com a skill `agent-browser` contra `ng serve` (e Supabase local para os de conta), com captura de tela como evidência. Não há Playwright no projeto.
+Roteiros executados à mão com a skill `agent-browser` contra `ng serve` ou o preview da `des`, ambos ligados ao Supabase de desenvolvimento (`certamecards-dev`) nos roteiros de conta, com captura de tela como evidência. Não há Playwright no projeto.
 
 | ID | Nome do caso de teste | Critérios de aceitação | Resultado esperado |
 |----|-----------------------|------------------------|--------------------|
@@ -717,7 +717,7 @@ Roteiros executados à mão com a skill `agent-browser` contra `ng serve` (e Sup
 | E2E-10 | Inspeção de tipografia a 360 px e ausência de áudio | CA-21, CA-23 | Nenhum texto < limites; nenhum controle de áudio. |
 | E2E-11 | Etiquetas: criar, autocompletar, filtrar lista, “Estudar só…” (Fase 2) | CA-24–CA-27 | Contagens e fila refletem o filtro. |
 | E2E-12 | Difíceis → Reforçar → conferir agenda inalterada | CA-28, CA-29 | Lista correta; datas iguais depois do reforço. |
-| E2E-13 | Meta e lembrete no Android (Chrome) e iPhone instalado, com horário próximo | CA-30, CA-31 | Notificação só sem meta batida; nenhuma depois de bater. Verificação da query com `psql` no Supabase local. |
+| E2E-13 | Meta e lembrete no Android (Chrome) e iPhone instalado, com horário próximo | CA-30, CA-31 | Notificação só sem meta batida; nenhuma depois de bater. Verificação da query com `psql "$DEV_DB_URL"` no `certamecards-dev`. |
 | E2E-14 | `.ics` importado no Google Agenda e no calendário do iPhone | CA-32 | Evento diário no horário. |
 | E2E-15 | Importar `.apkg` real com lacunas, negrito e etiquetas | CA-33–CA-35 | Cartões conforme o PRD. |
 | E2E-16 | Exportar backup, restaurar em outro perfil (Substituir e Mesclar) | CA-36, CA-37 | Dados idênticos / edição recente mantida. |

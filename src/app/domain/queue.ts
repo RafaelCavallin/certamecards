@@ -1,7 +1,9 @@
 import { State } from 'ts-fsrs';
 import { liveCards } from './cards';
 import { db, type Card, type Deck } from './db';
+import { isDeckSuspended } from './deck-suspension';
 import { countIntroducedToday, interleave, isYoung } from './queue-mix';
+import { availableAt } from './study-day';
 import { hasAnyTag } from './tag-filter';
 
 const FALLBACK_REVIEW_MS = 8000;
@@ -19,6 +21,7 @@ export interface QueueContext {
 }
 
 export async function loadQueueContext(deck: Deck): Promise<QueueContext> {
+  if (isDeckSuspended(deck)) return { all: [], now: Date.now(), room: 0 };
   const all = await liveCards(deck.id).toArray();
   const introducedToday = await countIntroducedToday(deck.id);
   const roomByYoung = Math.max(0, deck.youngLimit - all.filter(isYoung).length);
@@ -29,7 +32,7 @@ export async function loadQueueContext(deck: Deck): Promise<QueueContext> {
 export function assembleQueue(context: QueueContext, matches: (card: Card) => boolean): Card[] {
   const candidates = context.all.filter(matches);
   const due = candidates
-    .filter((card) => card.state !== State.New && card.due <= context.now)
+    .filter((card) => card.state !== State.New && availableAt(card) <= context.now)
     .sort((a, b) => a.due - b.due);
   const fresh = candidates
     .filter((card) => card.state === State.New)

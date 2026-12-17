@@ -1,4 +1,5 @@
 import { iso } from './dates';
+import { startOfStudyDay } from './study-day';
 
 const CELL = 11;
 const GAP = 3;
@@ -90,7 +91,7 @@ function buildCellsAndMarks(start: Date, today: Date, counts: Map<string, number
 
 /** Grade de 40 semanas de constância, sem lib de gráfico — SVG à mão custa menos que a dependência. */
 export function buildHeatmapGrid(counts: Map<string, number>, now: Date = new Date()): HeatmapGrid {
-  const today = new Date(now);
+  const today = new Date(startOfStudyDay(now.getTime()));
   today.setHours(0, 0, 0, 0);
   const start = startOfGrid(today);
   const { cells, monthMarks, max } = buildCellsAndMarks(start, today, counts);
