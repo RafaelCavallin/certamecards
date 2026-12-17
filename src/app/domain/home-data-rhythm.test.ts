@@ -37,4 +37,16 @@ describe('loadHomeSnapshot (ritmo)', () => {
     expect(rhythm.forecast[0].count).toBe(1);
     expect(rhythm.forecast.some((day) => day.day === 'hoje')).toBe(false);
   });
+
+  it('diz quando volta o próximo cartão em aprendizado', async () => {
+    await db.cards.bulkAdd([
+      makeTaggedCard('a', [], { state: State.Learning, due: NOW.getTime() + 60_000 }),
+      makeTaggedCard('b', [], { state: State.Learning, due: NOW.getTime() + 10 * 60_000 }),
+    ]);
+
+    const { queueSize, comingBack } = await loadHomeSnapshot(makeDeck('deck-1'), []);
+
+    expect(queueSize).toBe(0);
+    expect(comingBack).toBe('1 cartão volta em 1 min');
+  });
 });

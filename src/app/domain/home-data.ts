@@ -1,4 +1,5 @@
 import { liveCards } from './cards';
+import { comingBackLabel } from './coming-back';
 import type { Deck } from './db';
 import { scheduledCards } from './deck-suspension';
 import { homeRhythm, type HomeRhythm } from './home-rhythm';
@@ -19,6 +20,7 @@ export interface HomeSnapshot {
   existingKeys: Set<string>;
   filter: HomeFilterInfo | null;
   rhythm: HomeRhythm;
+  comingBack: string | null;
 }
 
 export async function loadHomeSnapshot(deck: Deck, studyKeys: readonly string[]): Promise<HomeSnapshot> {
@@ -34,8 +36,12 @@ export async function loadHomeSnapshot(deck: Deck, studyKeys: readonly string[])
   const options = tags.map((tag) => ({ ...tag, count: counts.get(tag.key) ?? 0 }));
   const filter = await describeFilter(deck, tags, activeKeys);
   const minutes = await estimateMinutes(queue.length);
-  const rhythm = homeRhythm(stats, scheduledCards(deck, cards), new Date());
-  return { total: cards.length, queueSize: queue.length, minutes, byDay: stats.byDay, options, existingKeys, filter, rhythm };
+  const scheduled = scheduledCards(deck, cards);
+  const now = new Date();
+  const rhythm = homeRhythm(stats, scheduled, now);
+  const comingBack = comingBackLabel(scheduled, now.getTime());
+  const { byDay } = stats;
+  return { total: cards.length, queueSize: queue.length, minutes, byDay, options, existingKeys, filter, rhythm, comingBack };
 }
 
 async function describeFilter(
