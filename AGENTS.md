@@ -132,7 +132,7 @@ SUPABASE_DEV_DB_URL=postgresql://postgres:<senha>@db.<ref-dev>.supabase.co:5432/
 
 O `prestart`/`prebuild` roda `scripts/write-env.mjs`, que gera `src/environments/env.ts` a partir do ambiente (prioridade: variáveis do processo > `.env.local` > `.env`). Ele só exporta as chaves `NG_APP_SUPABASE_*`; `SUPABASE_DEV_DB_URL` fica fora do bundle e serve apenas à CLI. A conexão direta `db.<ref>` é só IPv6 — sem IPv6, use a URL do **Session pooler** (botão *Connect* do painel). Nunca imprima nem copie essa URL para fora do `.env.local`.
 
-Configuração do `certamecards-dev` feita à mão no painel (espelha o `config.toml`): **Confirm email desligado** (o cadastro entra direto) e **Site URL** `http://localhost:4200`.
+Configuração do `certamecards-dev` feita à mão no painel (espelha o `config.toml`): **Confirm email desligado** (o cadastro entra direto) e **Site URL** `http://localhost:4200`. Como o app só entra com e-mail e senha, o preview da Vercel não precisa de **Redirect URLs**; se algum fluxo passar a mandar link por e-mail ou usar login social, cadastre `https://certamecards-*-<time-da-vercel>.vercel.app/**` lá e passe `redirectTo: window.location.origin` no código.
 
 Para rodar um comando da CLI contra o dev sem expor a senha:
 
@@ -147,21 +147,21 @@ Desenvolvimento **nunca** fala com o banco de produção.
 | Ambiente | Banco | Quem usa |
 | --- | --- | --- |
 | Local | projeto hospedado `certamecards-dev` | `npm start` via `.env.local` |
-| Preview | nenhum banco; sincronização indisponível | deploys da branch `des` (escopo Preview da Vercel) |
+| Preview | projeto hospedado `certamecards-dev` (o mesmo do local) | deploys da branch `des` (escopo Preview da Vercel) |
 | Produção | projeto hospedado `certamecards` | só a branch **`prod`** (escopo Production) |
 
-- `prod` é produção, `des` é desenvolvimento; `main` não dispara deploy de produção. Os fluxos offline são validados no preview da `des`; conta e sincronização são validadas contra o `certamecards-dev` antes da promoção.
+- `prod` é produção, `des` é desenvolvimento; `main` não dispara deploy de produção. O preview da `des` fala com o `certamecards-dev`: nele se validam os fluxos offline (sem entrar na conta) e os de conta e sincronização antes da promoção. As variáveis do Supabase entram no bundle na compilação — mudar uma delas na Vercel só vale a partir do deploy seguinte.
 - Comandos de banco da CLI usam sempre `--remote=<url>` com a URL explícita. `--remote` **sem valor** e `--linked` miram o projeto "linkado" — nunca use. (`--db-url` está obsoleto desde a CLI v3 e sai na v4.)
 - Antes de qualquer comando da CLI com `--remote=<url>` ou `--project-ref`, confira que o `<ref>` é o do `certamecards-dev` (o mesmo de `NG_APP_SUPABASE_URL` no `.env.local`). Se for o de produção, pare.
 - O `certamecards-dev` é compartilhado entre sessões e guarda dados de teste; trate-o como um banco de verdade, não como algo descartável.
-- O banco remoto `certamecards` é exclusivo da produção. Não configure `NG_APP_SUPABASE_URL` nem `NG_APP_SUPABASE_PUBLISHABLE_KEY` nos escopos Preview/Development da Vercel. Evite integração Marketplace que injete credenciais em todos os escopos.
+- O banco remoto `certamecards` é exclusivo da produção: a URL e a chave dele só existem no escopo Production da Vercel. O escopo Preview tem `NG_APP_SUPABASE_URL` e `NG_APP_SUPABASE_PUBLISHABLE_KEY` do `certamecards-dev`; o Development fica sem elas. Antes de mexer nessas variáveis do Preview, confira que o `<ref>` é o do `certamecards-dev` (o mesmo do `.env.local`). Evite integração Marketplace que injete credenciais em todos os escopos.
 - Nunca `npx vercel env pull` sem argumento (sobrescreve `.env.local`). Use `npx vercel env pull .env.vercel-prod.bak`.
 - No escopo Production, só `NG_APP_SUPABASE_URL`, `NG_APP_SUPABASE_PUBLISHABLE_KEY` e (Fase 2) `NG_APP_VAPID_PUBLIC_KEY` vão para o bundle. **Nunca** `SUPABASE_SECRET_KEY`/`SERVICE_ROLE_KEY` com prefixo `NG_APP_`.
 
 ### Fluxo de uma migration nova
 
 1. Desenvolvimento: revise com `npx supabase db push --remote="$DEV_DB_URL" --dry-run`, aplique com o mesmo comando sem `--dry-run` e valide o banco e os fluxos de conta/sync contra o `certamecards-dev`. Antes do push a migration pode ser editada à vontade; **depois de aplicada no dev, correção é migration nova**. Recriar o dev do zero (`npx supabase db reset --remote="$DEV_DB_URL"`, que apaga todos os dados dele) só com pedido do Rafael.
-2. Preview: validar os fluxos offline sem variáveis do Supabase.
+2. Preview: depois do deploy da `des`, validar no preview os fluxos offline e os de conta/sync, que usam o mesmo `certamecards-dev` já migrado no passo 1.
 3. Produção: só com pedido explícito do Rafael, aplicar por `npx supabase db push --remote="postgresql://postgres:<senha>@db.<ref-prod>.supabase.co:5432/postgres"`, antes do deploy que depende dela. Nunca usar `--linked` nem `--remote` sem valor.
 
 Toda coluna nova em `cards`/`decks`/`user_settings` exige **reemitir `sync_push` inteira** na mesma migration (lista do insert, select e `on conflict`) e atualizar `domain/sync-rows.ts` — sem isso o campo é descartado em silêncio a cada push. Novas marcas de texto **não** precisam disso: moram no `marks jsonb`. `cards.tags` e `user_settings` (Fase 2) já estão na migration inicial; imagens e push têm migration e RPC próprias.
